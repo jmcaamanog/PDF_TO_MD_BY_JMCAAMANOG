@@ -8,6 +8,18 @@ import base64
 import torch
 import streamlit as st
 
+# Desactivar servidor vllm en surya para evitar bloqueos filelock y auto-limpiar locks obsoletos
+os.environ["SURYA_DISABLE_VLLM"] = "1"
+os.environ["SURYA_NUM_WORKERS"] = "0"
+os.environ["TORCH_DEVICE"] = "cuda" if torch.cuda.is_available() else "cpu"
+
+try:
+    stale_lock = os.path.expanduser("~/.cache/datalab/surya/vllm_server.lock")
+    if os.path.exists(stale_lock):
+        os.remove(stale_lock)
+except Exception:
+    pass
+
 # Configurar ruta local de caché de modelos ANTES de cualquier importación de marker/transformers
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODELS_CACHE_DIR = os.path.join(CURRENT_DIR, "models_cache")
